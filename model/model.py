@@ -7,7 +7,7 @@ class Model:
         self._dizionario_autori = {}
 
         self._grafo = None
-
+    # questa funzione è migliore dell'altra, usa una query però più complessa (5 righe)
     def createGraph(self):
         if len(self._lista_autori) == 0:
             self._lista_autori = DAO.read_all_authors()
@@ -33,6 +33,7 @@ class Model:
             top.append(ordered_collaborations[i])
         return top
 
+    # metodo in questo caso molto più complicato, ma non è detto che lavorare in python sia più complicato di lavorare in SQL
     def createGraphWithSimpleSQL(self):
         if len(self._lista_autori) == 0:
             self._lista_autori = DAO.read_all_authors()
@@ -64,3 +65,21 @@ class Model:
                         self._grafo.add_edge(a1, a2, p = 1)
 
         return self._grafo
+
+    def calcolaComponenteConnessa(self, nodoSorgente):
+        # genera un albero, ovvero un GRAFO, che ha come nodi quelli in qualche modo collegati al nodo sorgente
+        albero = nx.dfs_tree(self._grafo, nodoSorgente)
+        return albero
+
+    def visita_in_profondita_ricorsiva(self, nodoSorgente):
+        visitati = set() # insieme che uso per tenere traccia dei nodi già visitati
+        elenco_nodi = [] # lista che terrà in ordine i nodi dell'albero di visita
+
+        def ricorsione(nodo):
+            visitati.add(nodo)
+            elenco_nodi.append(nodo)
+            for vicino in self._grafo.neighbors(nodo):
+                if vicino not in visitati:
+                    ricorsione(vicino)
+
+        ricorsione(nodoSorgente) # faccio partire la ricorsione

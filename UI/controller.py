@@ -18,4 +18,18 @@ class Controller:
         self._view.update_page()
 
     def handleConnectedComponent(self, e):
-        pass
+        testo = self._view._txtAuthorId.value
+        try:
+            id_autore = int(testo)
+        except:
+            self._view.alert(f"Devi inserire un intero")
+            return
+        if id_autore not in self._model._dizionario_autori:
+            self._view.alert(f"Devi inserire un id valido")
+            return
+        nodo_sorgente = self._model._dizionario_autori[id_autore]
+        """
+        albero = self._model.calcolaComponenteConnessa(nodo_sorgente)
+        print(albero.nodes)
+        """
+        lista = self._model.visita_in_profondita_ricorsiva(self, nodo_sorgente)
